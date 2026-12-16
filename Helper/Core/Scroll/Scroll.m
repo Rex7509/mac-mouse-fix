@@ -267,8 +267,7 @@ static void heavyProcessing(CGEventRef event, int64_t scrollDeltaAxis1, int64_t 
         /// Get sending device
         IOHIDDeviceRef sendingDev = CGEventGetSendingDevice(event);
         
-        /// Debug
-        assert(sendingDev != NULL);
+        /// Virtual / Universal Control / Deskflow senders may not resolve to a local IOHIDDevice.
         
         /// Print info on sendingDev
         if (sendingDev != NULL) {

@@ -1,0 +1,45 @@
+name: Build Mac Mouse Fix (Virtual Mouse Support)
+
+on:
+  push:
+    branches:
+      - virtual-mouse-3.1.0
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Mac Mouse Fix (Release, Ad-hoc Signed)
+        run: |
+          xcodebuild \
+            -project "Mouse Fix.xcodeproj" \
+            -scheme "App - Release" \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_HARDENED_RUNTIME=NO \
+            build
+
+      - name: Package Mac Mouse Fix.app
+        run: |
+          APP_PATH="build/Build/Products/Release/Mac Mouse Fix.app"
+          test -d "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          ditto -c -k --keepParent "$APP_PATH" "Mac-Mouse-Fix-3.1.0-VirtualMouse.zip"
+          ls -lh "Mac-Mouse-Fix-3.1.0-VirtualMouse.zip"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mac-Mouse-Fix-3.1.0-VirtualMouse
+          path: Mac-Mouse-Fix-3.1.0-VirtualMouse.zip
+          retention-days: 30
